@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#07090c" />
+<title>ABYSSBOUND — Knights Beyond the Wall</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23090b0f'/%3E%3Cpath d='M32 8l5 17h16l-13 10 5 18-13-10-13 10 5-18L11 25h16z' fill='%23c9a86a'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div id="damage-flash"></div>
+
+  <!-- ================================================== TITLE -->
+  <section id="title-screen">
+    <div class="title-shade"></div>
+    <div class="title-frame">
+      <div class="title-crest">
+        <svg viewBox="0 0 100 120" aria-hidden="true">
+          <path d="M50 4 L92 20 V58 C92 86 72 104 50 116 C28 104 8 86 8 58 V20 Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M50 16 L82 28 V58 C82 80 66 94 50 104 C34 94 18 80 18 58 V28 Z" fill="none" stroke="currentColor" stroke-width="0.7" opacity=".55"/>
+          <path d="M50 30 L55 50 H74 L58 62 L64 82 L50 69 L36 82 L42 62 L26 50 H45 Z" fill="currentColor" opacity=".9"/>
+        </svg>
+      </div>
+      <p class="title-kicker">AN ORDER OF THE LAST WALL</p>
+      <h1 class="title-main">ABYSS<span>BOUND</span></h1>
+      <div class="title-rule"><i></i><b>✦</b><i></i></div>
+      <h2 class="title-sub">KNIGHTS BEYOND THE WALL</h2>
+      <p class="title-lore">The walls are the last light of humanity.<br/>Beyond them, the Abyss wears the world like a crown.<br/>You are the blade between.</p>
+      <div class="title-actions">
+        <button id="btn-continue" class="btn ghost hidden">Continue Hunt</button>
+        <button id="btn-start" class="btn primary" data-start>Start Game</button>
+        <button id="btn-how" class="btn ghost">How to Play</button>
+      </div>
+      <p class="title-foot">A third-person dark fantasy action RPG</p>
+    </div>
+    <div class="title-corner tl"></div><div class="title-corner tr"></div>
+    <div class="title-corner bl"></div><div class="title-corner br"></div>
+  </section>
+
+  <!-- ================================================== INTRO -->
+  <section id="intro-screen" class="hidden">
+    <div class="intro-inner">
+      <p class="intro-kicker">THE YEAR OF ASH</p>
+      <h2>THE WALLS STAND.<br/>THE WORLD DOES NOT.</h2>
+      <p>For nine generations the Ashen Order has held the last bastion against the Abysslands. The corruption is spreading. Villages go silent. The dead do not stay buried.</p>
+      <p>You are <b>Sir Aldric</b>, sworn to the Order. Your first contract waits on the board. Beyond the gate, something older than the Abyss is stirring.</p>
+      <button id="btn-intro-skip" class="btn ghost small">Enter the Bastion ▸</button>
+    </div>
+  </section>
+
+  <!-- ================================================== FADE -->
+  <div id="fade"></div>
+  <div id="loading"><div class="load-rune"></div><p>Kindling the last light…</p></div>
+
+  <!-- ================================================== HUD -->
+  <section id="hud" class="hidden">
+    <div id="hud-topleft">
+      <div class="crest-small">
+        <svg viewBox="0 0 60 72"><path d="M30 3 L55 13 V36 C55 52 43 63 30 69 C17 63 5 52 5 36 V13 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M30 20 L33 32 H45 L35 39 L39 51 L30 44 L21 51 L25 39 L15 32 H27 Z" fill="currentColor"/></svg>
+      </div>
+      <div class="char-block">
+        <div class="char-line"><span class="char-name">SIR ALDRIC</span><span id="char-level" class="char-level">LV 1</span></div>
+        <div class="bar hp"><div id="hp-lag" class="bar-lag"></div><div id="hp-fill" class="bar-fill"></div><span id="hp-text" class="bar-text">152 / 152</span></div>
+        <div class="bar stamina"><div id="stam-fill" class="bar-fill"></div><span id="stam-text" class="bar-text">110</span></div>
+        <div id="flask-row" class="flask-row"></div>
+      </div>
+    </div>
+
+    <div id="hud-right">
+      <div id="quest-card">
+        <div class="panel-head"><span class="panel-kicker">HUNTING CONTRACT</span><span id="quest-count" class="quest-count"></span></div>
+        <h3 id="quest-title">ASHES OF THE ASHEN WOOD</h3>
+        <p id="quest-objective">Slay 6 Abyss Crawlers in the Ashen Wood.</p>
+        <div class="quest-bar"><div id="quest-progress"></div></div>
+        <p id="quest-hint" class="quest-hint">The crawlers nest among the dead trees north of the sigil.</p>
+      </div>
+      <div id="minimap-wrap">
+        <canvas id="minimap" width="360" height="360"></canvas>
+        <div class="minimap-ring"></div>
+        <span class="minimap-n">N</span>
+        <span id="minimap-zone" class="minimap-zone">THE BASTION</span>
+      </div>
+      <div id="currency-row">
+        <span class="cur"><i class="ic-essence"></i><b id="ui-essence">0</b><em>essence</em></span>
+        <span class="cur"><i class="ic-gold"></i><b id="ui-gold">0</b><em>gold</em></span>
+      </div>
+    </div>
+
+    <div id="boss-bar" class="hidden">
+      <div class="boss-name"><span id="boss-title">VHARACH</span><em id="boss-sub">THE ABYSS LORD</em></div>
+      <div class="boss-track"><div id="boss-fill"></div></div>
+      <div id="boss-phase" class="boss-phase"></div>
+    </div>
+
+    <div id="hud-bottom-left">
+      <div id="weapon-card">
+        <div class="weapon-glyph">⚔</div>
+        <div class="weapon-info">
+          <span id="weapon-name">Ashen Longsword</span>
+          <em id="weapon-type">LONGSWORD &amp; SHIELD</em>
+          <div class="weapon-stats"><span id="weapon-dmg">DMG 26</span><span id="weapon-up">+0</span><span id="armor-up">ARMOR +0</span></div>
+        </div>
+      </div>
+      <div id="flask-card"><span class="flask-icon">⚗</span><span id="flask-count">4</span><em>flasks</em></div>
+    </div>
+
+    <div id="interact-prompt" class="hidden">
+      <span class="keycap">E</span><span id="interact-label">Speak</span><em id="interact-hint"></em>
+    </div>
+
+    <div id="toasts"></div>
+    <div id="enemy-cry"></div>
+    <div id="zone-banner" class="hidden"><span id="zone-kicker">NOW ENTERING</span><h2 id="zone-name">THE ABYSSLANDS</h2><p id="zone-sub">Beyond the last wall</p></div>
+    <div id="lock-reticle" class="hidden"></div>
+    <div id="damage-numbers"></div>
+    <div id="subtitle"></div>
+
+    <div id="hud-hints">
+      <span><b>WASD</b> move</span><span><b>LMB</b> attack</span><span><b>RMB</b> block</span><span><b>SPACE</b> dodge</span><span><b>Q</b> heavy</span><span><b>F</b> lock</span><span><b>H</b> flask</span><span><b>TAB</b> character</span>
+    </div>
+
+    <button id="btn-pause" class="icon-btn" aria-label="Pause">☰</button>
+  </section>
+
+  <!-- ================================================== MOBILE -->
+  <div id="mobile-controls" class="hidden">
+    <div id="joystick"><div id="joystick-knob"></div></div>
+    <div id="touch-buttons">
+      <button class="tb tb-flask" data-touch="heal">⚗</button>
+      <button class="tb tb-lock" data-touch="lock">◎</button>
+      <button class="tb tb-interact" data-touch="interact">✋</button>
+      <button class="tb tb-heavy" data-touch="heavy">HEAVY</button>
+      <button class="tb tb-block" data-touch="block">BLOCK</button>
+      <button class="tb tb-dodge" data-touch="dodge">ROLL</button>
+      <button class="tb tb-attack" data-touch="attack">ATTACK</button>
+    </div>
+  </div>
+
+  <!-- ================================================== DIALOGUE -->
+  <div id="dialogue" class="modal hidden">
+    <div class="modal-card dialogue-card">
+      <div class="ornament-line"></div>
+      <h3 id="dlg-title">Harlan the Smith</h3>
+      <p id="dlg-text"></p>
+      <div id="dlg-options" class="option-row"></div>
+    </div>
+  </div>
+
+  <!-- ================================================== SHOP -->
+  <div id="shop" class="modal hidden">
+    <div class="modal-card shop-card">
+      <header>
+        <div><span class="panel-kicker" id="shop-kicker">THE FORGE</span><h2 id="shop-title">Harlan the Smith</h2></div>
+        <button class="close-x" data-close="shop">✕</button>
+      </header>
+      <div class="shop-body">
+        <div id="shop-list" class="shop-list"></div>
+        <aside class="shop-aside">
+          <h4>YOUR COIN</h4>
+          <p class="coin-line"><i class="ic-gold"></i><b id="shop-gold">0</b> gold</p>
+          <p class="coin-line"><i class="ic-essence"></i><b id="shop-essence">0</b> essence</p>
+          <h4>MATERIALS</h4>
+          <ul id="shop-mats"></ul>
+          <div id="shop-note" class="shop-note"></div>
+        </aside>
+      </div>
+      <footer><span>Press <b>E</b> or <b>ESC</b> to leave</span></footer>
+    </div>
+  </div>
+
+  <!-- ================================================== SHRINE -->
+  <div id="shrine-panel" class="modal hidden">
+    <div class="modal-card shine-card">
+      <header>
+        <div><span class="panel-kicker">THE CHAPEL OF ASH</span><h2>Offer Essence</h2></div>
+        <button class="close-x" data-close="shrine">✕</button>
+      </header>
+      <p class="shine-lore">"The flame remembers every name. Feed it, and it will lend you strength for one more night."</p>
+      <div class="shine-current">
+        <div><span>LEVEL</span><b id="shrine-level">1</b></div>
+        <div><span>ESSENCE</span><b id="shrine-essence">0</b></div>
+        <div><span>NEXT RITE</span><b id="shrine-cost">60</b></div>
+      </div>
+      <div id="shrine-options" class="stat-options"></div>
+      <div class="shine-rest">
+        <button id="btn-rest" class="btn primary small">Rest — Restore Health, Stamina &amp; Flasks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== CHARACTER -->
+  <div id="character" class="modal hidden">
+    <div class="modal-card char-card">
+      <header>
+        <div><span class="panel-kicker">THE ASHEN ORDER</span><h2>Sir Aldric</h2></div>
+        <button class="close-x" data-close="character">✕</button>
+      </header>
+      <div class="char-grid">
+        <div class="char-col">
+          <h4>ATTRIBUTES</h4>
+          <div class="attr-row"><span>Vigor</span><b id="attr-vigor">2</b></div>
+          <div class="attr-row"><span>Endurance</span><b id="attr-endurance">2</b></div>
+          <div class="attr-row"><span>Strength</span><b id="attr-strength">2</b></div>
+          <div class="attr-row"><span>Health</span><b id="attr-hp">152</b></div>
+          <div class="attr-row"><span>Stamina</span><b id="attr-stam">110</b></div>
+          <div class="attr-row"><span>Armor</span><b id="attr-armor">5%</b></div>
+        </div>
+        <div class="char-col">
+          <h4>ARMAMENT</h4>
+          <div class="gear-line"><span>Weapon</span><b id="gear-weapon">Ashen Longsword</b></div>
+          <div class="gear-line"><span>Weapon Rank</span><b id="gear-wrank">+0</b></div>
+          <div class="gear-line"><span>Armor Rank</span><b id="gear-arank">+0</b></div>
+          <div class="gear-line"><span>Damage</span><b id="gear-dmg">26</b></div>
+          <h4 class="mt">MATERIALS</h4>
+          <div class="gear-line"><span>Crawler Chitin</span><b id="mat-chitin">0</b></div>
+          <div class="gear-line"><span>Beast Hide</span><b id="mat-hide">0</b></div>
+          <div class="gear-line"><span>Fallen Steel</span><b id="mat-steel">0</b></div>
+          <div class="gear-line"><span>Guardian Core</span><b id="mat-core">0</b></div>
+        </div>
+        <div class="char-col">
+          <h4>THE HUNT</h4>
+          <div class="gear-line"><span>Crawlers Slain</span><b id="kill-crawler">0</b></div>
+          <div class="gear-line"><span>Beasts Slain</span><b id="kill-beast">0</b></div>
+          <div class="gear-line"><span>Knights Slain</span><b id="kill-knight">0</b></div>
+          <div class="gear-line"><span>Guardians Slain</span><b id="kill-guardian">0</b></div>
+          <div class="gear-line"><span>Lords Slain</span><b id="kill-lord">0</b></div>
+          <h4 class="mt">OATHS</h4>
+          <p class="small-note">The Abyss is older than the wall. Every contract brings you closer to what sleeps beneath the Black Chapel.</p>
+        </div>
+      </div>
+      <footer><span>Press <b>TAB</b> to close</span></footer>
+    </div>
+  </div>
+
+  <!-- ================================================== PAUSE -->
+  <div id="pause" class="modal hidden">
+    <div class="modal-card pause-card">
+      <span class="panel-kicker">RESPITE</span>
+      <h2>The Hunt Pauses</h2>
+      <div class="pause-actions">
+        <button class="btn primary" id="btn-resume">Resume</button>
+        <button class="btn ghost" id="btn-controls">Controls</button>
+        <button class="btn ghost" id="btn-mute">Sound: On</button>
+        <button class="btn ghost" id="btn-quit">Abandon Hunt</button>
+      </div>
+      <div id="controls-list" class="controls-list hidden">
+        <div><b>WASD</b><span>Move</span></div>
+        <div><b>Mouse</b><span>Look</span></div>
+        <div><b>LMB</b><span>Light attack (chain up to 3)</span></div>
+        <div><b>Q</b><span>Heavy attack</span></div>
+        <div><b>RMB</b><span>Block</span></div>
+        <div><b>Space</b><span>Dodge roll (brief invulnerability)</span></div>
+        <div><b>Shift</b><span>Sprint</span></div>
+        <div><b>F</b><span>Lock on / release</span></div>
+        <div><b>E</b><span>Interact</span></div>
+        <div><b>H</b><span>Drink flask</span></div>
+        <div><b>Tab</b><span>Character sheet</span></div>
+        <div><b>Esc</b><span>Pause</span></div>
+      </div>
+      <p class="small-note">Stamina is life. Blocking drains it. Roll through danger, never away from it.</p>
+    </div>
+  </div>
+
+  <!-- ================================================== DEATH -->
+  <div id="death" class="full-overlay hidden">
+    <div class="death-inner">
+      <p class="death-kicker">THE ABYSS CLAIMS ALL</p>
+      <h1>YOU DIED</h1>
+      <p id="death-text">Your essence scatters into the mist.</p>
+      <button id="btn-respawn" class="btn primary">Rise at the Shrine</button>
+    </div>
+  </div>
+
+  <!-- ================================================== VICTORY -->
+  <div id="victory" class="full-overlay hidden">
+    <div class="victory-inner">
+      <p class="victory-kicker">CONTRACT COMPLETE</p>
+      <h1>The Lord Is Silent</h1>
+      <p id="victory-text">The Black Chapel falls quiet. For the first time in a hundred years, the rift above the Abysslands dims — but it does not close. Somewhere beneath the world, something older turns in its sleep.</p>
+      <div class="victory-actions">
+        <button id="btn-victory-continue" class="btn primary">Return to the Bastion</button>
+        <button id="btn-victory-stay" class="btn ghost">Remain in the Abysslands</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
