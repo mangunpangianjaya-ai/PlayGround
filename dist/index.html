@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0908" />
+  <title>Abyssbound: Knights Beyond the Wall</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0806'/%3E%3Ctext x='16' y='24' font-size='22' text-anchor='middle' fill='%23c9a35c'%3E%E2%9C%A0%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="A dark medieval fantasy action RPG. Hunt Abyss creatures beyond the fortress walls." />
+  <script type="module" crossorigin src="./assets/index-Bk0avmA7.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BMuVlbf3.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+    <div id="vignette-static"></div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="vitals ornate-panel">
+          <div class="crest-row">
+            <div class="crest">✠</div>
+            <div class="vital-stack">
+              <div class="bar health"><div id="health-fill"></div><span id="health-text">100 / 100</span></div>
+              <div class="bar stamina"><div id="stamina-fill"></div></div>
+              <div class="bar focus"><div id="focus-fill"></div><span class="focus-label">VIGIL</span></div>
+            </div>
+          </div>
+          <div class="status-row">
+            <div id="armor-pip" class="pip">ARMOR <b>I</b></div>
+            <div class="pip">FLASK <b id="flask-count">3</b></div>
+            <div class="pip">CROWNS <b id="crowns-count">0</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="zone-panel">
+          <div class="zone-kicker" id="zone-kicker">THE LAST BASTION</div>
+          <div class="zone-name" id="zone-name">Greystone Keep</div>
+          <div class="contract-line" id="contract-line">A moment of peace behind the walls.</div>
+          <div class="contract-bar"><div id="contract-fill"></div></div>
+        </div>
+        <canvas id="minimap" width="188" height="188"></canvas>
+      </div>
+
+      <div id="lock-reticle" class="hidden">
+        <div class="reticle-ring"></div>
+        <div class="reticle-dot"></div>
+      </div>
+
+      <div id="enemy-plate" class="hidden">
+        <div class="enemy-name" id="enemy-name"></div>
+        <div class="enemy-bar"><div id="enemy-fill"></div></div>
+      </div>
+
+      <div id="prompt" class="hidden"><kbd>E</kbd><span id="prompt-text"></span></div>
+      <div id="toast-wrap"></div>
+      <div id="objective-toast" class="hidden"><div class="obj-label">CONTRACT UPDATED</div><div id="objective-text"></div></div>
+      <div id="damage-layer"></div>
+      <div id="hitmark" class="hidden">✦</div>
+
+      <div class="hud-bottom-left">
+        <div class="weapon-card ornate-panel">
+          <div class="weapon-glyph" id="weapon-glyph">⚔</div>
+          <div>
+            <div class="weapon-name" id="weapon-name">Vigil Longsword</div>
+            <div class="weapon-sub" id="weapon-sub">Sword &amp; Shield · Balanced</div>
+          </div>
+        </div>
+        <div class="key-hints">
+          <span><kbd>LMB</kbd> Attack</span><span><kbd>RMB</kbd> Guard</span><span><kbd>F</kbd> Heavy</span>
+          <span><kbd>SPACE</kbd> Dodge</span><span><kbd>V</kbd> Vigil Art</span><span><kbd>R</kbd> Flask</span><span><kbd>Q</kbd> Lock On</span><span><kbd>ESC</kbd> Pause</span>
+        </div>
+      </div>
+
+      <div class="hud-bottom-right">
+        <div class="sigil-hint ornate-panel hidden" id="sigil-hint">
+          <span class="sigil">◈</span>
+          <div><b>Rift Sigil</b><small>Return to the Keep</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Touch controls -->
+    <div id="touch-ui" class="hidden">
+      <div id="stick-zone"><div id="stick-base"><div id="stick-knob"></div></div></div>
+      <div id="touch-buttons">
+        <button class="tbtn atk" data-action="light">⚔</button>
+        <button class="tbtn heavy" data-action="heavy">✦</button>
+        <button class="tbtn dodge" data-action="dodge">➤</button>
+        <button class="tbtn block" data-action="block">⬡</button>
+        <button class="tbtn special" data-action="special">◈</button>
+        <button class="tbtn flask" data-action="flask">🜂</button>
+        <button class="tbtn interact" data-action="interact">E</button>
+      </div>
+      <div id="touch-look"></div>
+    </div>
+
+    <!-- Screens -->
+    <div id="screen-loading" class="screen">
+      <div class="loading-inner">
+        <div class="brand-mark small">✠</div>
+        <div class="loading-bar"><div id="loading-fill"></div></div>
+        <div class="loading-text" id="loading-text">Kindling the last fires…</div>
+      </div>
+    </div>
+
+    <div id="screen-title" class="screen hidden">
+      <div class="title-bg-fade"></div>
+      <div class="title-content">
+        <div class="title-ornament">✦ ─────── ✠ ─────── ✦</div>
+        <h1 class="game-title">ABYSSBOUND</h1>
+        <div class="game-subtitle">KNIGHTS BEYOND THE WALL</div>
+        <p class="title-tagline">The last walls stand. The wilds are listening.</p>
+        <div class="title-actions">
+          <button id="btn-start" class="btn primary">Start Game</button>
+          <button id="btn-continue" class="btn hidden">Continue Vigil</button>
+          <button id="btn-controls" class="btn ghost">How to Play</button>
+        </div>
+        <div class="title-meta">
+          <span>☾ Third-person action RPG</span><span>✠ Five hunting grounds</span><span>◈ One ancient terror</span>
+        </div>
+        <div class="title-foot">A dark medieval fantasy · Sound recommended</div>
+      </div>
+    </div>
+
+    <!-- Generic modal -->
+    <div id="modal-root" class="modal-root hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal ornate-frame" id="modal">
+        <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+        <div id="modal-content"></div>
+      </div>
+    </div>
+
+    <!-- Dialogue / interaction bar -->
+    <div id="dialogue" class="dialogue hidden">
+      <div class="dialogue-inner">
+        <div class="portrait" id="dialogue-portrait">✠</div>
+        <div class="dialogue-main">
+          <div class="dialogue-name" id="dialogue-name"></div>
+          <div class="dialogue-text" id="dialogue-text"></div>
+        </div>
+        <button class="btn small" id="dialogue-next">Continue</button>
+      </div>
+    </div>
+
+    <!-- Death / victory -->
+    <div id="screen-death" class="screen hidden">
+      <div class="death-inner">
+        <div class="death-title">YOU DIED</div>
+        <div class="death-sub" id="death-sub">The Abyss claims another knight.</div>
+        <button id="btn-respawn" class="btn primary">Rise Again at the Keep</button>
+      </div>
+    </div>
+
+    <div id="screen-victory" class="screen hidden">
+      <div class="victory-inner">
+        <div class="victory-kicker">THE VIGIL ENDURES</div>
+        <h1 class="victory-title">THE HOLLOW CROWN FALLS</h1>
+        <p class="victory-text" id="victory-text"></p>
+        <div class="victory-stats" id="victory-stats"></div>
+        <button id="btn-victory" class="btn primary">Return to Greystone Keep</button>
+      </div>
+    </div>
+
+    <div id="fade" class="fade"></div>
+    <div id="cinematic-bars" class="cinematic-bars"><div class="bar top"></div><div class="bar bottom"></div></div>
+  </div>
+  <div id="rotate-hint" class="hidden"><div>⟳</div><p>Rotate your device for the full vigil.</p></div>
+</body>
+</html>
