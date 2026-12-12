@@ -2,21 +2,23 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import {
   mulberry32, rand, glowSprite, flameSprite, stoneTexture, groundTexture,
-  roofTexture, woodTexture, bannerTexture, runeAtlas
+  groundDetailTexture, cobbleTexture, roofTexture, woodTexture, bannerTexture, runeAtlas
 } from './utils.js'
 
 const mat = (o) => new THREE.MeshStandardMaterial(o)
 
 // ---------------------------------------------------------------- textures
 export const T = {
-  stone: stoneTexture('#46484c'),
-  stoneDark: stoneTexture('#303236', 80, '#131416'),
-  stoneLight: stoneTexture('#5c5d5f'),
+  stone: stoneTexture('#56585c'),
+  stoneDark: stoneTexture('#414348', 80, '#1d1e21'),
+  stoneLight: stoneTexture('#6e6f71'),
   ground: groundTexture(),
+  groundDetail: groundDetailTexture(),
+  cobble: cobbleTexture(),
   roof: roofTexture('#2b2422'),
   roofSlate: roofTexture('#232830'),
-  wood: woodTexture('#3a2c20'),
-  woodDark: woodTexture('#241a13'),
+  wood: woodTexture('#463528'),
+  woodDark: woodTexture('#2e2118'),
   bannerRed: bannerTexture('#4a1418', '#c9a86a', 'sword'),
   bannerBlack: bannerTexture('#15161a', '#8e2f2a', 'flame'),
   bannerGold: bannerTexture('#2a2114', '#c9a86a', 'ring'),
@@ -30,13 +32,13 @@ T.wood.repeat.set(2, 2)
 
 // ---------------------------------------------------------------- materials
 export const M = {
-  stone: mat({ map: T.stone, color: 0x8f9297, roughness: 0.94, metalness: 0.04 }),
-  stoneDark: mat({ map: T.stoneDark, color: 0x7f8288, roughness: 0.95, metalness: 0.04 }),
-  stoneLight: mat({ map: T.stoneLight, color: 0x9a9a96, roughness: 0.9 }),
+  stone: mat({ map: T.stone, color: 0x9a9da2, roughness: 0.94, metalness: 0.04 }),
+  stoneDark: mat({ map: T.stoneDark, color: 0x8f9297, roughness: 0.95, metalness: 0.04 }),
+  stoneLight: mat({ map: T.stoneLight, color: 0xa6a6a1, roughness: 0.9 }),
   plaster: mat({ color: 0x6b6457, roughness: 0.98 }),
   plasterDark: mat({ color: 0x4c473d, roughness: 0.98 }),
-  wood: mat({ map: T.wood, color: 0x7a634b, roughness: 0.9 }),
-  woodDark: mat({ map: T.woodDark, color: 0x5f4c39, roughness: 0.92 }),
+  wood: mat({ map: T.wood, color: 0x8a7054, roughness: 0.9 }),
+  woodDark: mat({ map: T.woodDark, color: 0x6e5944, roughness: 0.92 }),
   roof: mat({ map: T.roof, color: 0x998a80, roughness: 0.92 }),
   roofSlate: mat({ map: T.roofSlate, color: 0x9ba3b0, roughness: 0.88 }),
   iron: mat({ color: 0x24272b, metalness: 0.88, roughness: 0.42 }),

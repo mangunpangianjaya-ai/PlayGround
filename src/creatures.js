@@ -324,13 +324,17 @@ export function createGuardian() {
 // ------------------------------------------------------------------ abyss lord
 export function createAbyssLord() {
   const g = new THREE.Group()
-  const armor = std({ color: 0x1b161d, roughness: 0.5, metalness: 0.75 })
-  const armorLight = std({ color: 0x2d242b, roughness: 0.45, metalness: 0.7 })
-  const trim = std({ color: 0x6b2a20, roughness: 0.5, metalness: 0.6, emissive: 0x3a0805, emissiveIntensity: 0.8 })
+  const armor = std({ color: 0x27202a, roughness: 0.5, metalness: 0.72 })
+  const armorLight = std({ color: 0x3a2f3a, roughness: 0.45, metalness: 0.66 })
+  const trim = std({ color: 0x7c3226, roughness: 0.5, metalness: 0.6, emissive: 0x521006, emissiveIntensity: 1.3 })
   const bone = std({ color: 0x9a8d74, roughness: 0.8 })
-  const crack = new THREE.MeshStandardMaterial({ color: 0xff2a12, emissive: 0xff1a08, emissiveIntensity: 2.4, roughness: 0.4 })
+  const crack = new THREE.MeshStandardMaterial({ color: 0xff2a12, emissive: 0xff1a08, emissiveIntensity: 3.0, roughness: 0.4 })
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff3a18 })
   g.add(shadowBlob(2.8))
+  // A faint red halo makes the huge silhouette legible against the chapel.
+  const bossAuraLight = new THREE.PointLight(0xff3a1c, 9, 12, 2)
+  bossAuraLight.position.set(0, 3.4, 1.0)
+  g.add(bossAuraLight)
   g.scale.setScalar(1.32)
 
   const hips = new THREE.Group()

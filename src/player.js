@@ -57,11 +57,15 @@ export class Player {
     this.materials = { chitin: 0, hide: 0, steel: 0, core: 0 }
     this.kills = { crawler: 0, beast: 0, knight: 0, guardian: 0, lord: 0 }
     this.playTime = 0
-    this.lamp = new THREE.PointLight(0xffc48a, 9, 15, 2)
-    // Sit between the camera and the knight's back so the cape, pauldrons and
-    // helmet stay readable when the third-person camera looks from behind.
-    this.lamp.position.set(0, 2.45, -2.35)
+    this.lamp = new THREE.PointLight(0xffc48a, 6.2, 12, 2)
+    // Sit above and slightly behind the knight so the cape, pauldrons and
+    // helmet stay readable from the third-person camera without a hotspot.
+    this.lamp.position.set(0, 3.0, -0.95)
     this.root.add(this.lamp)
+    // Cool, shadowless fill in front of the hero for orbiting the camera.
+    this.fill = new THREE.PointLight(0x9fc0e8, 2.1, 7, 2)
+    this.fill.position.set(0, 1.55, 1.05)
+    this.root.add(this.fill)
     this.recompute(true)
     this.hp = this.maxHp
     this.stam = this.maxStam
@@ -341,13 +345,16 @@ export class Player {
     else if (this.hurtT > 0) state = 'hurt'
     this.knight.animate(dt, { speed: this.state === 'move' ? (this.sprinting ? 6 : 4.5) : 0, state, attack, t, blocking })
     if (this.knight.glow) this.knight.glow.material.opacity = 0.06
-    this.lamp.intensity = 9 + Math.sin(this.playTime * 5) * 0.8
+    this.lamp.intensity = 6.2 + Math.sin(this.playTime * 5) * 0.6
     // hurt flash on hero
-    if (this.hurtT > 0) {
-      this.knight.root.traverse(o => { if (o.isMesh && o.material && o.material.emissive) o.material.emissive.setRGB(0.5, 0.04, 0.02) })
-    } else {
-      this.knight.root.traverse(o => { if (o.isMesh && o.material && o.material.emissive && o.material !== this.knight.eyeMat) o.material.emissive.setRGB(0, 0, 0) })
-    }
+    const flash = this.hurtT > 0
+    this.knight.root.traverse(o => {
+      if (!o.isMesh || !o.material || !o.material.emissive || o.material === this.knight.eyeMat) return
+      const base = o.material.userData.baseEmissive
+      if (!base) return
+      if (flash) o.material.emissive.setRGB(base.r + 0.2, base.g + 0.008, base.b + 0.004)
+      else o.material.emissive.copy(base)
+    })
   }
 
   damage(amount, source) {

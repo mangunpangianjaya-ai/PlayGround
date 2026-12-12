@@ -477,7 +477,7 @@ export function installSystems(Game) {
       boss.state = 'chase'
       boss.stateT = 0
       this.lockTarget = null
-      this.ui.showBoss(boss.def.name.toUpperCase(), 'THE ABYSS LORD')
+      this.ui.showBoss(boss.def.name.split(',')[0].toUpperCase(), 'THE ABYSS LORD')
       this.ui.zoneBanner('THE BLACK CHAPEL', 'Vharach, the Abyss Lord', 'THE LORD BENEATH')
       this.ui.enemyCry('Vharach, the Abyss Lord')
       this.ui.subtitle('"You carry the last light through my door. How kind. I have been dark for so long."', 6)

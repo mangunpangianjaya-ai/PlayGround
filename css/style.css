@@ -327,6 +327,11 @@ canvas { display: block; }
 .tb.selected { border-color: var(--gold); box-shadow: 0 0 18px rgba(201,168,106,0.2); }
 
 /* ============================================================ RESPONSIVE */
+@media (max-width: 1200px) {
+  #boss-bar { top: auto; bottom: 108px; width: min(540px, 68vw); }
+  #boss-title { font-size: 16px; }
+  #boss-sub { font-size: 8px; letter-spacing: 0.24em; }
+}
 @media (max-width: 1100px) {
   #hud-hints { display: none; }
   #hud-right { width: 260px; }
@@ -340,7 +345,8 @@ canvas { display: block; }
   .char-level { font-size: 8px; }
   .bar { height: 10px; } .bar.hp { height: 12px; }
   .bar-text { font-size: 7px; }
-  #hud-right { width: 190px; right: 12px; top: 10px; gap: 7px; }
+  #hud-right { width: 190px; right: 12px; top: 96px; gap: 7px; }
+  #boss-bar { top: auto; bottom: 238px; width: 78vw; }
   #quest-card { padding: 9px 11px; }
   #quest-title { font-size: 12px; }
   #quest-objective { font-size: 9.5px; }
@@ -348,7 +354,7 @@ canvas { display: block; }
   #minimap-wrap { width: 104px; height: 104px; }
   #currency-row { padding: 4px 8px; gap: 8px; }
   .cur { font-size: 9px; } .cur b { font-size: 10px; } .cur em { display: none; }
-  #hud-bottom-left { left: 12px; bottom: 12px; }
+  #hud-bottom-left { left: 12px; bottom: 12px; display: none; }
   #weapon-card { padding: 6px 9px; gap: 8px; }
   .weapon-glyph { width: 26px; height: 26px; font-size: 14px; }
   #weapon-name { font-size: 10.5px; }

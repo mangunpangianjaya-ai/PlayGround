@@ -6,7 +6,7 @@ const steel = mat({ color: 0x929aa5, metalness: 0.58, roughness: 0.43 })
 const steelDark = mat({ color: 0x4b525d, metalness: 0.52, roughness: 0.52 })
 const gold = mat({ color: 0xc49a56, metalness: 0.7, roughness: 0.34 })
 const leather = mat({ color: 0x4a3627, metalness: 0.08, roughness: 0.85 })
-const cloth = mat({ color: 0x6d2026, metalness: 0.02, roughness: 0.95, map: clothTexture('#6d2026'), side: THREE.DoubleSide })
+const cloth = mat({ color: 0x7a232b, metalness: 0.02, roughness: 0.92, emissive: 0x150407, emissiveIntensity: 0.5, map: clothTexture('#7a232b'), side: THREE.DoubleSide })
 const voidBlack = mat({ color: 0x0b0b0e, metalness: 0.6, roughness: 0.6 })
 const rust = mat({ color: 0x4a3328, metalness: 0.7, roughness: 0.72 })
 
@@ -182,6 +182,20 @@ export class Knight {
       shield.add(shTrim)
       const emblem = box(0.05, 0.3, 0.02, p.trim, 0, -0.03, 0.035)
       shield.add(emblem)
+      // The third-person camera looks at the shield's back, so give that face
+      // a gold rim, a darker inset panel and a small boss as well.
+      const backRim = shieldMesh(p.trim)
+      backRim.scale.set(0.92, 0.92, 0.3)
+      backRim.rotation.y = Math.PI
+      backRim.position.set(0, 0.0, -0.006)
+      shield.add(backRim)
+      const backPlate = shieldMesh(p.armorDark)
+      backPlate.scale.set(0.78, 0.78, 0.32)
+      backPlate.rotation.y = Math.PI
+      backPlate.position.set(0, 0.01, -0.026)
+      shield.add(backPlate)
+      shield.add(box(0.05, 0.28, 0.02, p.trim, 0, -0.02, -0.05))
+      shield.add(sph(0.065, p.trim, 0, 0.13, -0.055, 8, 6))
       // Turn the shield slightly outboard so the third-person camera sees the
       // knight's back and weapon instead of a wall of shield.
       shield.rotation.x = 0.12
@@ -220,15 +234,30 @@ export class Knight {
 
     // cape --------------------------------------------------------------
     if (palette.cape !== false) {
-      const capeGeo = new THREE.PlaneGeometry(0.64, 1.02, 4, 8)
-      capeGeo.translate(0, -0.51, 0)
+      // Tapered at the shoulders and pointed at the hem so the knight's back
+      // reads as cloth instead of a flat rectangular slab.
+      const capeGeo = new THREE.PlaneGeometry(0.6, 0.94, 8, 12)
+      capeGeo.translate(0, -0.47, 0)
+      const cp = capeGeo.attributes.position
+      for (let i = 0; i < cp.count; i++) {
+        const x = cp.getX(i), y = cp.getY(i)
+        const d = clamp(-y / 0.94, 0, 1)
+        cp.setX(i, x * (0.76 + 0.34 * d))
+        if (d > 0.999) cp.setY(i, y + Math.abs(x) * 0.62)
+      }
+      capeGeo.computeVertexNormals()
       const cm = p.capeMat.clone(); cm.side = THREE.DoubleSide
       const cape = new THREE.Mesh(capeGeo, cm)
-      cape.position.set(0, 1.44, -0.18)
+      cape.position.set(0, 1.43, -0.19)
       cape.castShadow = true
       this.body.add(cape)
       this.capeMesh = cape
       this.capeBase = capeGeo.attributes.position.array.slice()
+      // clasp and top band at the shoulders
+      const band = box(0.5, 0.045, 0.025, p.trim, 0, 1.405, -0.2)
+      band.rotation.x = 0.06
+      this.body.add(band)
+      for (const sx of [-1, 1]) this.body.add(sph(0.045, p.trim, sx * 0.2, 1.4, -0.21, 8, 6))
     }
 
     // ambient gloom glow around hero (helps silhouette)
@@ -240,6 +269,13 @@ export class Knight {
     }
     this.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true } })
     this.eyeMat = slit.material
+    // Cache each material's original emissive so the hurt flash can be
+    // removed cleanly (the cape intentionally has a faint warm glow).
+    this.root.traverse(o => {
+      if (o.isMesh && o.material && o.material.emissive && !o.material.userData.baseEmissive) {
+        o.material.userData.baseEmissive = o.material.emissive.clone()
+      }
+    })
   }
 
   setWeapon(kind) {
@@ -388,11 +424,13 @@ export class Knight {
       const base = this.capeBase
       for (let i = 0; i < pos.count; i++) {
         const bx = base[i * 3], by = base[i * 3 + 1]
-        const w = (-by / 1.16)
-        const flutter = Math.sin(t * 4.2 + bx * 4 + by * 3) * 0.035 * (0.4 + w) + (moving ? w * 0.16 : 0)
-        pos.setZ(i, flutter + Math.sin(t * 2 + by) * 0.01)
+        const w = clamp(-by / 0.94, 0, 1)
+        const fold = Math.cos(bx * 25) * 0.026 * (0.35 + w)
+        const flutter = Math.sin(t * 4.2 + bx * 4 + by * 3) * 0.032 * (0.4 + w) + (moving ? w * 0.15 : 0)
+        pos.setZ(i, fold + flutter + Math.sin(t * 2 + by) * 0.01)
       }
       pos.needsUpdate = true
+      this.capeMesh.geometry.computeVertexNormals()
     }
     if (this.glow) this.glow.material.opacity = 0.06 + Math.sin(t * 2) * 0.015
   }

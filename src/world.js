@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { buildFortress } from './fortress.js'
 import { buildAbyss, roadCurve, LANDMARKS } from './abyss.js'
 import { Motes, Sparks, fbm, clamp, lerp, glowSprite, glowTexture, rand, makeEnvironment, mulberry32 } from './utils.js'
-import { M } from './build.js'
+import { M, T } from './build.js'
 
 const FLAT_ZONES = [
   { x: 0, z: 158, r: 14 },
@@ -163,11 +163,11 @@ export class World {
     geo.rotateX(-Math.PI / 2)
     const pos = geo.attributes.position
     const colors = new Float32Array(pos.count * 3)
-    const cMoss = new THREE.Color(0x626a50)
-    const cDirt = new THREE.Color(0x665c49)
-    const cDark = new THREE.Color(0x40453a)
-    const cCorrupt = new THREE.Color(0x4d333b)
-    const cPath = new THREE.Color(0x807b6f)
+    const cMoss = new THREE.Color(0x7f8864)
+    const cDirt = new THREE.Color(0x87795c)
+    const cDark = new THREE.Color(0x5e6554)
+    const cCorrupt = new THREE.Color(0x6f4752)
+    const cPath = new THREE.Color(0xaaa393)
     const tmp = new THREE.Color()
     const rng = mulberry32(88)
     const curvePts = this.roadPoints || []
@@ -198,7 +198,7 @@ export class World {
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
     geo.computeVertexNormals()
-    const map = M.ground.map.clone()
+    const map = T.groundDetail.clone()
     map.repeat.set(46, 46)
     map.needsUpdate = true
     const material = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.98, metalness: 0.02, color: 0xffffff })
@@ -226,39 +226,39 @@ export class World {
 
     if (zone === 'fortress') {
       buildFortress(this)
-      this.scene.fog = new THREE.FogExp2(0x0a0d12, 0.0072)
-      this.sky.material.uniforms.horizon.value.set(0x2f2c29)
-      this.sky.material.uniforms.mid.value.set(0x121a26)
-      this.sky.material.uniforms.glow.value.set(0x351a16)
-      this.hemi.intensity = 0.72
-      this.hemi.color.set(0x3b4d69)
-      this.hemi.groundColor.set(0x16130f)
-      this.moonLight.intensity = 1.05
-      this.moonLight.color.set(0xa9c0e4)
-      this.ambient.intensity = 0.72
-      this.warmFill.intensity = 55
+      this.scene.fog = new THREE.FogExp2(0x0a0d12, 0.0062)
+      this.sky.material.uniforms.horizon.value.set(0x37332e)
+      this.sky.material.uniforms.mid.value.set(0x16202e)
+      this.sky.material.uniforms.glow.value.set(0x3d1e18)
+      this.hemi.intensity = 1.35
+      this.hemi.color.set(0x475d7d)
+      this.hemi.groundColor.set(0x1d1913)
+      this.moonLight.intensity = 1.28
+      this.moonLight.color.set(0xaec4e5)
+      this.ambient.intensity = 1.75
+      this.warmFill.intensity = 95
       this.motes.push(new Motes(this.scene, { count: 160, area: 96, height: 18, color: 0xffb066, size: 0.055, opacity: 0.35, rise: 0.12, center: new THREE.Vector3(0, 0, 6) }))
     } else {
       // road curve needed for tint before build
       this._roadCurve = roadCurve()
       this.buildAbyssTerrain()
       buildAbyss(this)
-      this.scene.fog = new THREE.FogExp2(0x0a1014, 0.0115)
-      this.sky.material.uniforms.horizon.value.set(0x252a2d)
-      this.sky.material.uniforms.mid.value.set(0x0c1620)
-      this.sky.material.uniforms.glow.value.set(0x5c1c1c)
-      this.hemi.intensity = 0.78
-      this.hemi.color.set(0x344d66)
-      this.hemi.groundColor.set(0x12130f)
-      this.moonLight.intensity = 1.45
-      this.moonLight.color.set(0xa8bedf)
-      this.ambient.intensity = 0.66
+      this.scene.fog = new THREE.FogExp2(0x0b1216, 0.0092)
+      this.sky.material.uniforms.horizon.value.set(0x2c3234)
+      this.sky.material.uniforms.mid.value.set(0x0f1b26)
+      this.sky.material.uniforms.glow.value.set(0x6a2222)
+      this.hemi.intensity = 0.96
+      this.hemi.color.set(0x456582)
+      this.hemi.groundColor.set(0x1a1c16)
+      this.moonLight.intensity = 1.62
+      this.moonLight.color.set(0xaec4e6)
+      this.ambient.intensity = 0.98
       this.warmFill.intensity = 0
       this.motes.push(new Motes(this.scene, { count: 620, area: 330, height: 26, color: 0x93a8bc, size: 0.10, opacity: 0.42, rise: 0.18, center: new THREE.Vector3(0, 0, 0) }))
       this.motes.push(new Motes(this.scene, { count: 140, area: 60, height: 18, color: 0xff5a3a, size: 0.09, opacity: 0.5, rise: 0.5, center: new THREE.Vector3(0, 0, -175) }))
     }
     this.scene.background = new THREE.Color(0x05070a)
-    this.scene.environmentIntensity = zone === 'fortress' ? 0.7 : 0.62
+    this.scene.environmentIntensity = zone === 'fortress' ? 0.82 : 0.74
     // map chests
     this.chestMap.clear()
     for (const c of this.chests) this.chestMap.set(`${Math.round(c.x * 10)},${Math.round(c.z * 10)}`, c)
@@ -331,7 +331,6 @@ export class World {
     }
     if (this.sigil) {
       this.sigil.ring.rotation.z = t * 0.12
-      this.sigil.beam.material.opacity = 0.1 + Math.sin(t * 1.4) * 0.035
     }
     if (this.fountainGlow) this.fountainGlow.material.opacity = 0.2 + Math.sin(t * 1.2) * 0.06
     if (this.fogGate) {

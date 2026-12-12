@@ -63,7 +63,7 @@ export function buildAbyss(world) {
   roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
   roadGeo.setIndex(indices)
   roadGeo.computeVertexNormals()
-  const roadMat = new THREE.MeshStandardMaterial({ map: T.stoneDark, color: 0x6e6b62, roughness: 0.9, metalness: 0.05, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+  const roadMat = new THREE.MeshStandardMaterial({ map: T.cobble, color: 0xb3ae9d, roughness: 0.9, metalness: 0.05, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
   const road = new THREE.Mesh(roadGeo, roadMat)
   road.receiveShadow = true
   g.add(road)
@@ -195,21 +195,18 @@ export function buildAbyss(world) {
   const sigilRing = new THREE.Mesh(new THREE.RingGeometry(2.0, 3.5, 32), new THREE.MeshBasicMaterial({ map: T.rune, color: 0x6fe0d0, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }))
   sigilRing.rotation.x = -Math.PI / 2; sigilRing.position.y = 0.45
   sigil.add(sigilRing)
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.4, 18, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0x5fe0cf, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }))
-  beam.position.y = 9
-  sigil.add(beam)
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2
     sigil.add(box(0.35, 1.4, 0.35, M.stoneDark, Math.cos(a) * 4.6, 0.9, Math.sin(a) * 4.6))
-    const cg = glowSprite(0x6fe0d0, 1.0, 0.5)
+    const cg = glowSprite(0x6fe0d0, 0.46, 0.26)
     cg.position.set(Math.cos(a) * 4.6, 1.7, Math.sin(a) * 4.6)
     sigil.add(cg)
   }
-  const sigilGlow = glowSprite(0x6fe0d0, 9, 0.4); sigilGlow.position.y = 1.2; sigil.add(sigilGlow)
-  const sigilLight = new THREE.PointLight(0x5fe0cf, 16, 26, 2); sigilLight.position.y = 2; sigil.add(sigilLight)
-  world.lights.push({ object: sigilLight, base: 16, phase: 1.1, kind: 'sigil' })
+  const sigilGlow = glowSprite(0x6fe0d0, 3.4, 0.1); sigilGlow.position.y = 1.0; sigil.add(sigilGlow)
+  const sigilLight = new THREE.PointLight(0x5fe0cf, 5.0, 16, 2); sigilLight.position.y = 2; sigil.add(sigilLight)
+  world.lights.push({ object: sigilLight, base: 5.0, phase: 1.1, kind: 'sigil' })
   g.add(sigil)
-  world.sigil = { group: sigil, ring: sigilRing, beam }
+  world.sigil = { group: sigil, ring: sigilRing }
   world.addColliderCircle(0, 158, 3.6)
   world.interactables.push({
     id: 'return', type: 'return', x: 0, z: 152.8, radius: 4.0,
@@ -579,7 +576,15 @@ export function buildAbyss(world) {
   // arena
   const arena = new THREE.Group()
   arena.position.set(0, 0, -186)
-  arena.add(cyl(27, 28, 0.5, 40, M.stoneDark, 0, 0.0, 0))
+  const arenaFloorMat = M.stoneDark.clone()
+  arenaFloorMat.color.set(0xb3ada0)
+  arena.add(cyl(27, 28, 0.5, 40, arenaFloorMat, 0, 0.0, 0))
+  const arenaFill = new THREE.PointLight(0x9a7a68, 34, 54, 2)
+  arenaFill.position.set(0, 12, 0)
+  arena.add(arenaFill)
+  const arenaCool = new THREE.PointLight(0x607c9c, 16, 42, 2)
+  arenaCool.position.set(0, 18, 7)
+  arena.add(arenaCool)
   const arenaRing = new THREE.Mesh(new THREE.RingGeometry(20, 26, 48), new THREE.MeshStandardMaterial({ color: 0x2c0c12, roughness: 0.7, emissive: 0x3d0810, emissiveIntensity: 0.4, side: THREE.DoubleSide }))
   arenaRing.rotation.x = -Math.PI / 2; arenaRing.position.y = 0.27; arena.add(arenaRing)
   for (let i = 0; i < 10; i++) {

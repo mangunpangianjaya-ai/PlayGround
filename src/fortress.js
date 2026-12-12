@@ -17,10 +17,10 @@ export function buildFortress(world) {
   // ------------------------------------------------------------ ground
   const ground = plane(112, 112, M.cobble, 0, 0, 0, -Math.PI / 2)
   ground.material = M.cobble.clone()
-  ground.material.map = T.stoneDark.clone()
-  ground.material.map.repeat.set(16, 16)
+  ground.material.map = T.cobble.clone()
+  ground.material.map.repeat.set(24, 24)
   ground.material.map.needsUpdate = true
-  ground.material.color.set(0x86827a)
+  ground.material.color.set(0xb6b2a4)
   g.add(ground)
   world.groundMesh = ground
 

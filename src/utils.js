@@ -101,6 +101,54 @@ export function groundTexture() {
   return finish(c, 1)
 }
 
+// A light neutral detail map used together with vertex colours.  A dark map
+// multiplied by dark vertex colours turns the whole world black, so terrain
+// colour comes from the vertex colours and this map only adds grain.
+export function groundDetailTexture() {
+  const [c, g] = canvas2d(256)
+  const r = mulberry32(53)
+  g.fillStyle = '#c6c1ad'; g.fillRect(0, 0, 256, 256)
+  for (let i = 0; i < 1050; i++) {
+    const v = r()
+    g.fillStyle = v > 0.74 ? 'rgba(174,176,146,0.5)' : v > 0.42 ? 'rgba(140,133,112,0.42)' : 'rgba(104,99,86,0.42)'
+    const s = 2 + r() * 12
+    g.beginPath(); g.ellipse(r() * 256, r() * 256, s, s * 0.6, r() * 6, 0, 7); g.fill()
+  }
+  for (let i = 0; i < 240; i++) {
+    g.strokeStyle = `rgba(120,122,92,${0.14 + r() * 0.26})`
+    g.lineWidth = 1
+    const x = r() * 256, y = r() * 256
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + r() * 14 - 7, y + r() * 16 - 8); g.stroke()
+  }
+  return finish(c, 1)
+}
+
+export function cobbleTexture() {
+  const [c, g] = canvas2d(256)
+  const r = mulberry32(29)
+  g.fillStyle = '#37352f'; g.fillRect(0, 0, 256, 256)
+  for (let y = 0; y < 256; y += 22) {
+    for (let x = 0; x < 256; x += 26) {
+      const off = (Math.floor(y / 22) % 2) * 13
+      const w = 20 + r() * 6, h = 15 + r() * 5
+      const v = 0.62 + r() * 0.46
+      const col = new THREE.Color('#7b786c').multiplyScalar(v)
+      g.fillStyle = `#${col.getHexString()}`
+      g.beginPath()
+      g.roundRect(x + off + 2, y + 2, w, h, 4)
+      g.fill()
+      g.fillStyle = 'rgba(255,255,255,0.06)'
+      g.fillRect(x + off + 3, y + 3, w - 4, 2)
+    }
+  }
+  for (let i = 0; i < 1800; i++) {
+    const a = r() * 0.1
+    g.fillStyle = r() > 0.5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`
+    g.fillRect(r() * 256, r() * 256, 1 + r() * 2, 1 + r() * 2)
+  }
+  return finish(c, 1)
+}
+
 export function roofTexture(base = '#2a2422') {
   const [c, g] = canvas2d(256)
   const r = mulberry32(71)

@@ -23,8 +23,8 @@ class Game {
     this.time = 0
     this.titleT = 0
     this.camYaw = 0
-    this.camPitch = 0.22
-    this.camDist = 6.4
+    this.camPitch = 0.16
+    this.camDist = 5.7
     this.camPos = new THREE.Vector3()
     this.camTarget = new THREE.Vector3()
     this.shakeAmt = 0
@@ -90,13 +90,13 @@ class Game {
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.14
+    this.renderer.toneMappingExposure = 1.32
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.scene = new THREE.Scene()
     this.camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 900)
     this.composer = new EffectComposer(this.renderer)
     this.composer.addPass(new RenderPass(this.scene, this.camera))
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.62, 0.8, 0.82)
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.5, 0.72, 0.9)
     this.composer.addPass(this.bloom)
     this.composer.addPass(new OutputPass())
     window.addEventListener('resize', () => this.onResize())
@@ -248,8 +248,9 @@ class Game {
     p.root.position.copy(p.pos)
     p.root.rotation.y = p.yaw
     this.camYaw = p.yaw + Math.PI
-    this.camPitch = 0.22
-    this.camDist = 6.4
+    const portrait = window.innerWidth / window.innerHeight < 0.85
+    this.camPitch = portrait ? 0.2 : 0.16
+    this.camDist = portrait ? 6.4 : 5.7
     this.shakeAmt = 0
     this.hitStop = 0
     this.snapCamera()
@@ -385,6 +386,8 @@ class Game {
       const lineY = ty + (desired.y - ty) * s
       if (lineY < gh) { desired.set(tx + dx * (s - 0.1), Math.max(gh, ty + 0.5), tz + dz * (s - 0.1)); break }
     }
+    // Don't let a brazier, chest or NPC sit between the camera and the hero.
+    this.clearCameraBoom(tx, ty, tz, desired)
     this.camPos.lerp(desired, 1 - Math.exp(-11 * dt))
     this.camTarget.lerp(new THREE.Vector3(tx + sideX * 0.28, ty, tz + sideZ * 0.28), 1 - Math.exp(-15 * dt))
     const sh = this.shakeAmt
@@ -399,6 +402,78 @@ class Game {
   }
 
   shake(amount) { this.shakeAmt = Math.max(this.shakeAmt, amount * 0.55) }
+
+  // Pull the camera in when a prop would sit between it and the knight.
+  clearCameraBoom(tx, ty, tz, desired) {
+    const dx = desired.x - tx, dy = desired.y - ty, dz = desired.z - tz
+    const len2 = dx * dx + dz * dz
+    if (len2 < 0.01) return
+    let cut = 1
+    const test = (wx, wz, r, top) => {
+      const px = wx - tx, pz = wz - tz
+      const t = (px * dx + pz * dz) / len2
+      if (t <= 0.14 || t >= cut) return
+      const cx = tx + dx * t, cz = tz + dz * t
+      if (Math.hypot(wx - cx, wz - cz) > r) return
+      if (ty + dy * t > top + 0.3) return
+      cut = Math.max(0.18, t - 0.05)
+    }
+    const v = this._boomVec || (this._boomVec = new THREE.Vector3())
+    for (const c of this.world.chests) {
+      if (!c.mesh) continue
+      c.mesh.getWorldPosition(v)
+      test(v.x, v.z, 0.95, 1.15)
+    }
+    for (const f of this.world.flames) {
+      if (!f.getWorldPosition) continue
+      f.getWorldPosition(v)
+      if (Math.hypot(v.x - tx, v.z - tz) > 14) continue
+      const s = Math.min(f.scale?.x || 1, 1.3)
+      test(v.x, v.z, 0.85 * s, 2.8 * Math.min(s, 1.15))
+    }
+    for (const n of this.world.npcs) {
+      const g = n.group
+      if (!g) continue
+      g.getWorldPosition(v)
+      test(v.x, v.z, 0.8, 2.1)
+    }
+    // Walls, houses and thick trees: clip the boom at the first entry point.
+    const a2 = dx * dx + dz * dz
+    for (const c of this.world.colliders) {
+      const reach = (c.type === 'box' ? Math.max(c.hx, c.hz) : c.r) + 18
+      if (Math.hypot(c.x - tx, c.z - tz) > reach) continue
+      if (c.type === 'circle') {
+        const fx = tx - c.x, fz = tz - c.z, r = c.r + 0.28
+        const b = 2 * (fx * dx + fz * dz)
+        const cc = fx * fx + fz * fz - r * r
+        const disc = b * b - 4 * a2 * cc
+        if (disc < 0) continue
+        const te = (-b - Math.sqrt(disc)) / (2 * a2)
+        if (te > 0.14 && te < cut) cut = Math.max(0.17, te - 0.03)
+      } else {
+        const pad = 0.25
+        let tmin = 0, tmax = 1, miss = false
+        for (const [p, d, min, max] of [
+          [tx, dx, c.x - c.hx - pad, c.x + c.hx + pad],
+          [tz, dz, c.z - c.hz - pad, c.z + c.hz + pad]
+        ]) {
+          if (Math.abs(d) < 1e-6) { if (p < min || p > max) { miss = true; break } }
+          else {
+            let t1 = (min - p) / d, t2 = (max - p) / d
+            if (t1 > t2) { const s = t1; t1 = t2; t2 = s }
+            tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2)
+            if (tmin > tmax) { miss = true; break }
+          }
+        }
+        if (!miss && tmin > 0.14 && tmin < cut) cut = Math.max(0.17, tmin - 0.03)
+      }
+    }
+    if (cut < 1) {
+      const target = this._boomTarget || (this._boomTarget = new THREE.Vector3())
+      target.set(tx, ty, tz)
+      desired.lerpVectors(target, desired, cut)
+    }
+  }
 
   // ------------------------------------------------------------ fx
   spawnRing(pos, radius, color, duration = 0.7) {
